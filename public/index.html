@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniNotes - Academic Notes Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Using Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">
+            <i class="fa-solid fa-graduation-cap"></i> UniNotes
+        </a>
+        <nav class="nav-links">
+            <a href="#" id="nav-browse" class="active">Browse</a>
+            <a href="#" id="nav-upload">Upload Note</a>
+        </nav>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <h3><i class="fa-regular fa-folder"></i> Repository</h3>
+            <div id="folder-tree">
+                <!-- Tree content will be injected by JS -->
+                <div style="padding: 1rem; text-align: center; color: var(--text-muted);">Loading folders...</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content-area" id="main-content">
+            
+            <!-- Browse/Search View -->
+            <div id="view-browse">
+                <div class="search-bar">
+                    <i class="fa-solid fa-search" style="position: absolute; left: 1rem; top: 1rem; color: var(--text-muted);"></i>
+                    <input type="text" id="search-input" class="search-input" placeholder="Search notes by keyword, subject, or year...">
+                </div>
+
+                <div class="section-header" style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
+                    <h2 id="page-title">Recent Uploads</h2>
+                    <span class="badge" id="result-count">0 items</span>
+                </div>
+
+                <div id="notes-grid" class="notes-grid">
+                    <!-- Note cards will be injected here -->
+                </div>
+            </div>
+
+            <!-- Upload View -->
+            <div id="view-upload" class="hidden">
+                <div class="upload-container">
+                    <h2 style="margin-bottom: 1rem;">Upload Academic Notes</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">
+                        Supported format: PDF only. File will be analyzed by AI for automatic classification.
+                    </p>
+                    
+                    <form id="upload-form">
+                        <div class="drop-zone" id="drop-zone">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                            <p style="font-weight: 600;">Click to browse or drag PDF here</p>
+                            <input type="file" id="file-input" name="note" accept=".pdf" class="hidden">
+                        </div>
+                        <div id="file-preview" style="margin-top: 1rem;"></div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem;">Upload & Analyze</button>
+                    </form>
+                    <div id="upload-status" style="margin-top: 1rem;"></div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

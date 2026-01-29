@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - UniNotes</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .profile-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .profile-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .avatar-placeholder {
+            width: 100px;
+            height: 100px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--text-muted);
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-info h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-meta {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-section {
+            margin-top: 2rem;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <a href="/" class="logo">
+            <i class="fa-solid fa-graduation-cap"></i> UniNotes
+        </a>
+        <nav class="nav-links">
+            <a href="/">Back to Notes</a>
+            <a href="#" id="logout-btn">Logout</a>
+        </nav>
+    </header>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <div class="avatar-placeholder">
+                <i class="fa-solid fa-user"></i>
+            </div>
+            <div class="profile-info">
+                <h1 id="p-name">Loading...</h1>
+                <div class="profile-meta">
+                    <span id="p-dept">Dept: -</span> | <span id="p-year">Year: -</span>
+                </div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.5rem;" id="p-email">student@iiitk.ac.in</div>
+                <div class="stats-row" style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <div class="stat-badge" style="background: #f1f5f9; padding: 0.5rem 1rem; border-radius: 0.5rem;">
+                        <i class="fa-solid fa-bolt" style="color: #eab308;"></i> <span id="p-aura">0</span> Aura
+                    </div>
+                    <div class="stat-badge" style="background: #f1f5f9; padding: 0.5rem 1rem; border-radius: 0.5rem;">
+                        <i class="fa-solid fa-users"></i> <span id="p-followers">0</span> Followers
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="profile-section" id="edit-section">
+            <h3 style="margin-bottom: 1.5rem;">Edit Profile</h3>
+            <form id="profile-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="edit-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" id="edit-dept" placeholder="e.g. CSE">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Academic Year</label>
+                        <input type="text" id="edit-year" placeholder="e.g. 2024">
+                    </div>
+                    <div class="form-group">
+                        <label>Interests (comma separated)</label>
+                        <input type="text" id="edit-interests">
+                    </div>
+                </div>
+                <div style="text-align: right;">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+                <div id="save-msg" style="margin-top: 1rem; text-align: right;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/profile';
+        const urlParams = new URLSearchParams(window.location.search);
+        const viewUserId = urlParams.get('user');
+        const token = localStorage.getItem('token');
+
+        // Allow public view without login? Maybe not for now, strict auth as per previous reqs
+        if (!token) window.location.href = '/login.html';
+
+        document.getElementById('logout-btn').onclick = () => {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            window.location.href = '/login.html';
+        };
+
+        async function loadProfile() {
+            try {
+                let url = API_BASE;
+                let isPublic = false;
+
+                if (viewUserId) {
+                    url = `${API_BASE}/${viewUserId}`;
+                    isPublic = true;
+                    document.getElementById('edit-section').style.display = 'none';
+                    document.title = 'User Profile - UniNotes';
+                }
+
+                const res = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401 || res.status === 403) {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                if (!res.ok) throw new Error('Failed to load profile');
+
+                const user = await res.json();
+
+                // Render
+                document.getElementById('p-name').textContent = user.full_name || 'Anonymous';
+                document.getElementById('p-email').textContent = user.email || 'Email hidden';
+                document.getElementById('p-dept').textContent = `Dept: ${user.department || 'N/A'}`;
+                document.getElementById('p-year').textContent = `Year: ${user.year || 'N/A'}`;
+                document.getElementById('p-aura').textContent = user.aura_points || 0;
+                document.getElementById('p-followers').textContent = user.followers_count || 0;
+
+                // Form fill (only if private)
+                if (!isPublic) {
+                    document.getElementById('edit-name').value = user.full_name;
+                    document.getElementById('edit-dept').value = user.department || '';
+                    document.getElementById('edit-year').value = user.year || '';
+                    document.getElementById('edit-interests').value = (user.interests || []).join(', ');
+                }
+
+            } catch (err) {
+                console.error(err);
+                document.querySelector('.profile-container').innerHTML = `<h3>User not found or error loading profile.</h3>`;
+            }
+        }
+
+        if (document.getElementById('profile-form')) {
+            document.getElementById('profile-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const updates = {
+                    full_name: document.getElementById('edit-name').value,
+                    department: document.getElementById('edit-dept').value,
+                    year: document.getElementById('edit-year').value,
+                    interests: document.getElementById('edit-interests').value.split(',').map(s => s.trim()).filter(s => s)
+                };
+
+                const msg = document.getElementById('save-msg');
+                msg.textContent = 'Saving...';
+
+                try {
+                    const res = await fetch(API_BASE, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(updates)
+                    });
+                    const data = await res.json();
+                    msg.textContent = 'Profile updated!';
+                    msg.style.color = 'green';
+                    loadProfile(); // Refresh view
+                } catch (err) {
+                    msg.textContent = 'Failed to update';
+                    msg.style.color = 'red';
+                }
+            };
+        }
+
+        loadProfile();
+    </script>
+</body>
+
+</html>

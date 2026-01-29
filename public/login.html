@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - UniNotes</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f1f5f9;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .auth-header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .switch-link a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error-msg {
+            color: red;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>UniNotes Auth</h1>
+            <p id="auth-subtitle" class="text-muted">Login to access your notes</p>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form">
+            <div class="form-group">
+                <label>Email ID (@iiitk.ac.in)</label>
+                <input type="email" id="login-email" required placeholder="student@iiitk.ac.in">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Login</button>
+            <div class="switch-link">
+                Don't have an account? <a id="show-register">Register here</a>
+            </div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="hidden">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" required>
+            </div>
+            <div class="form-group">
+                <label>Email ID (@iiitk.ac.in)</label>
+                <input type="email" id="reg-email" required placeholder="student@iiitk.ac.in">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Register & Get OTP</button>
+            <div class="switch-link">
+                Already have an account? <a id="show-login">Login here</a>
+            </div>
+        </form>
+
+        <!-- OTP Form -->
+        <form id="otp-form" class="hidden">
+            <div class="form-group">
+                <label>Enter OTP sent to your email</label>
+                <input type="text" id="otp-code" required placeholder="123456">
+                <input type="hidden" id="otp-email">
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Verify & Login</button>
+            <div class="switch-link">
+                <a id="back-to-register">Go Back</a>
+            </div>
+        </form>
+
+        <div id="auth-message" class="error-msg"></div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/auth';
+        const forms = {
+            login: document.getElementById('login-form'),
+            register: document.getElementById('register-form'),
+            otp: document.getElementById('otp-form')
+        };
+        const msg = document.getElementById('auth-message');
+
+        function showForm(name) {
+            Object.values(forms).forEach(f => f.classList.add('hidden'));
+            forms[name].classList.remove('hidden');
+            msg.textContent = '';
+        }
+
+        document.getElementById('show-register').onclick = () => showForm('register');
+        document.getElementById('show-login').onclick = () => showForm('login');
+        document.getElementById('back-to-register').onclick = () => showForm('register');
+
+        // Login Logic
+        forms.login.onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = '/';
+            } catch (err) {
+                msg.textContent = err.message;
+            }
+        };
+
+        // Register Logic
+        forms.register.onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const full_name = document.getElementById('reg-name').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, full_name })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                document.getElementById('otp-email').value = email;
+                showForm('otp');
+                msg.style.color = 'green';
+                msg.textContent = 'OTP Sent! Check your email (or server console in dev).';
+            } catch (err) {
+                msg.style.color = 'red';
+                msg.textContent = err.message;
+            }
+        };
+
+        // OTP Logic
+        forms.otp.onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('otp-email').value;
+            const otp = document.getElementById('otp-code').value;
+
+            try {
+                const res = await fetch(`${API_BASE}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, otp })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
+                window.location.href = '/';
+            } catch (err) {
+                msg.style.color = 'red';
+                msg.textContent = err.message;
+            }
+        };
+    </script>
+</body>
+
+</html>
